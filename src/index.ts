@@ -351,7 +351,7 @@ export function createEmitter<Events extends Record<string, unknown> = Record<st
     // `null` is treated like `undefined` here and below.
     const sig = o?.signal;
     if (
-      sig &&
+      sig != null &&
       (typeof sig.addEventListener !== "function" || typeof sig.removeEventListener !== "function")
     )
       throw new EmitterError("aieventjs: signal must be an AbortSignal");

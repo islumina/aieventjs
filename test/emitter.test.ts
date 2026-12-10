@@ -1296,7 +1296,17 @@ describe("V. Argument validation", () => {
     expect(() => bus.on("ping", 1 as unknown as () => void)).toThrow(EmitterDisposedError);
   });
 
-  const notSignals: unknown[] = [{}, 1, "signal", true, { addEventListener() {} }];
+  const notSignals: unknown[] = [
+    {},
+    1,
+    "signal",
+    true,
+    false,
+    0,
+    "",
+    Number.NaN,
+    { addEventListener() {} },
+  ];
 
   it.each(notSignals)(
     "V6. a signal that is not an AbortSignal (%j) throws EmitterError, not a bare TypeError, and registers nothing",

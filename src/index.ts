@@ -390,11 +390,22 @@ export function createEmitter<Events extends Record<string, unknown> = Record<st
       };
     // Wire the signal before touching any list or Map key, so a throwing
     // addEventListener leaves no partial state.
-    if (sig) sig.addEventListener("abort", rm, { once: true });
     e.c = () => {
       release();
       sig?.removeEventListener("abort", rm);
     };
+    if (sig) {
+      try {
+        sig.addEventListener("abort", rm, { once: true });
+      } catch (error) {
+        try {
+          e.c();
+        } catch {
+          // Preserve the registration error if the signal also fails to detach.
+        }
+        throw error;
+      }
+    }
     arr.push(e);
     if (!wild) t.set(type, arr);
     return rm;

@@ -12,6 +12,7 @@ Current review state after the 2026-12-10 ai*js 0.7.0 pass. Fixed findings are s
 ## Fixed Summary
 
 - Retained unsubscribe functions release their registration closures on every removal path. A heap regression keeps the returned functions live across manual unsubscribe, abort, once delivery and disposal.
+- Signal registration rolls back an abort listener attached before `addEventListener` throws. Cleanup preserves the original error.
 - Re-entrancy (0.6.0, ai*js fan-out rule): every removal path (unsubscribe, abort, `off`, `clear`, `dispose`) makes the entry inert, so a dispatch whose snapshot still holds it skips it; nested `emit()` runs depth-first to completion; `once` entries go inert before their first call. Pinned by G5-G10, capture F1 and `prop4`. Breaking: removed handlers used to receive the in-flight event.
 - `once("*")` (0.6.0, P3): the `handler: never` rejection overload (which never rejected `"*"` on index-signature maps) is replaced by a wildcard overload declared first; `once("*", h)` equals `on("*", h, { once: true })` for every `Events` map. T03 pins the types and runtime.
 - Capture callback key (0.6.0, P3): callbacks receive `String(type)`, so numeric keys arrive as strings and symbol keys no longer make the report vanish; the duplicated sample/throttle gate in `emit()` was hoisted into one `gate()` to pay for it.

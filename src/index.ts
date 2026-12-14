@@ -190,7 +190,8 @@ export interface Emitter<Events extends Record<string, unknown>> {
 /**
  * Recoverable emitter error. Thrown by `on()` / `once()` before anything is
  * registered when `handler` is not a function, or when `OnOptions` violates a
- * precondition: `signal` is not an `AbortSignal`; `captureErrors` set on a
+ * precondition: a supplied signal lacks callable listener methods (see
+ * {@link OnOptions.signal}); `captureErrors` set on a
  * wildcard `"*"` subscription; `sampleRate` set on a typed subscription;
  * `sampleRate` outside `(0, 1]`; or `throttleMs` non-finite or negative.
  * Messages read `aieventjs: <subject> must be <constraint>`.

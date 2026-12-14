@@ -65,7 +65,7 @@ events.dispose();
 - A nested `emit()` from a handler runs to completion before the outer dispatch resumes; the outer dispatch skips handlers removed meanwhile (unsubscribe, `off`, `clear`, `dispose`, abort), and `once` handlers go inert before their first call.
 - `throttleMs` uses `performance.now()` (monotonic); system-clock corrections do not affect throttle windows.
 - `sampleRate` is wildcard-only and uses `Math.random()` per dispatch.
-- Misuse throws `EmitterError` from `on()`/`once()` before anything is registered: a handler that is not a function, a `signal` that is not an `AbortSignal`, or an invalid option.
+- `on()` and `once()` require a function handler. For `on()`, JavaScript callers can omit `signal` or pass `null` or `undefined`. A supplied signal must provide callable `addEventListener` and `removeEventListener` methods. Failed argument checks throw `EmitterError` before registration.
 - `dispose()` is permanent; after it, `on`/`once`/`emit`/`off`/`clear` all throw `EmitterDisposedError`. Only `dispose()` itself and previously returned unsubscribe functions are safe no-ops post-dispose.
 
 ## AI Context
@@ -89,6 +89,8 @@ MIT
 All notable changes to aieventjs are summarized here.
 
 ## [Unreleased]
+
+- Docs: clarified how JavaScript callers can omit a signal and how the emitter accepts cross-realm signals and polyfills.
 
 - Fixed: keeping an unsubscribe function after teardown no longer keeps the subscriber, its signal or its emitter state alive. A failed detach can still be retried with the same function.
 - Fixed: if a signal attaches its abort listener and then throws, `on()` detaches the listener and propagates the original registration error.
@@ -176,7 +178,7 @@ All notable changes to aieventjs are summarized here.
 - A nested `emit()` from inside a handler runs synchronously to completion before the outer dispatch resumes; the outer dispatch continues over its pre-taken snapshot, skipping handlers removed meanwhile; `once` handlers go inert before their first call.
 - Every removal path counts for that skip: the returned unsubscribe function, `off`, `clear`, `dispose` and an aborted `signal`. Nested dispatch is never rejected or queued; there is no mailbox.
 - Default handler errors propagate; capture options can swallow/report. Capture callbacks always receive the event name as a string (`String(type)`); handlers keep numeric or symbol keys as they are.
-- Misuse is reported by `on()` / `once()` with `EmitterError` and a message of the form `aieventjs: <subject> must be <constraint>`, checked before anything is registered: a handler that is not a function, a `signal` that is not an `AbortSignal`, `captureErrors` on `"*"`, `sampleRate` on a typed event or outside `(0, 1]`, and a `throttleMs` that is not a finite number `>= 0`.
+- Misuse is reported by `on()` / `once()` with `EmitterError` and a message of the form `aieventjs: <subject> must be <constraint>`, checked before anything is registered: a handler that is not a function, a supplied `signal` without callable `addEventListener` and `removeEventListener` methods (JavaScript callers may pass `null` or `undefined` to omit the signal), `captureErrors` on `"*"`, `sampleRate` on a typed event or outside `(0, 1]`, and a `throttleMs` that is not a finite number `>= 0`.
 - `AbortSignal` removes subscriptions and pre-aborted signals do not register.
 - `throttleMs` uses `performance.now()` (monotonic) and is unaffected by system-clock corrections.
 

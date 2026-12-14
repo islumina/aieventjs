@@ -4,7 +4,7 @@ All notable changes to aieventjs are summarized here.
 
 ## [Unreleased]
 
-- Fixed: keeping an unsubscribe function after teardown no longer keeps the subscriber, its signal or its emitter state alive.
+- Fixed: keeping an unsubscribe function after teardown no longer keeps the subscriber, its signal or its emitter state alive. A failed detach can still be retried with the same function.
 - Fixed: if a signal attaches its abort listener and then throws, `on()` detaches the listener and propagates the original registration error.
 - Fixed: abort or disposal during signal attachment no longer leaves an inert entry in the emitter or a listener on a disposed emitter's signal.
 - Docs: the npm package includes the stability contract, review notes and changelog referenced by its READMEs and `llms.txt`.

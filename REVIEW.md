@@ -13,6 +13,7 @@ Current review state after the 2026-12-10 ai*js 0.7.0 pass. Fixed findings are s
 
 - Package-local documentation links resolve in the npm archive. The packlist test checks both READMEs and the short LLM index.
 - Retained unsubscribe functions release their registration closures on every removal path. A heap regression keeps the returned functions live across manual unsubscribe, abort, once delivery and disposal.
+- A failed signal detach leaves the unsubscribe function usable for a retry. Registration rollback retires its handle even if the signal refuses to detach it.
 - Signal registration rolls back an abort listener attached before `addEventListener` throws. Cleanup preserves the original error.
 - If an abort listener runs or the emitter is disposed during signal attachment, registration releases the pending entry and its signal listener.
 - Re-entrancy (0.6.0, ai*js fan-out rule): every removal path (unsubscribe, abort, `off`, `clear`, `dispose`) makes the entry inert, so a dispatch whose snapshot still holds it skips it; nested `emit()` runs depth-first to completion; `once` entries go inert before their first call. Pinned by G5-G10, capture F1 and `prop4`. Breaking: removed handlers used to receive the in-flight event.

@@ -2,6 +2,21 @@ import { getEventListeners } from "node:events";
 import { expect, it, vi } from "vitest";
 import { createEmitter } from "../src/index.js";
 
+it("retries signal cleanup when unsubscribe is called again after a detach error", () => {
+  const bus = createEmitter<{ tick: number }>();
+  const { signal } = new AbortController();
+  const off = bus.on("tick", () => {}, { signal });
+  const error = new Error("try again");
+  vi.spyOn(signal, "removeEventListener").mockImplementationOnce(() => {
+    throw error;
+  });
+
+  expect(off).toThrow(error);
+  off();
+  expect(getEventListeners(signal, "abort")).toHaveLength(0);
+  expect(bus).toHaveProperty("_mapSize", 0);
+});
+
 it("rolls back the abort listener if signal registration throws after attaching it", () => {
   const bus = createEmitter<{ tick: number }>();
   const { signal } = new AbortController();

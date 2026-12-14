@@ -11,6 +11,7 @@ Current review state after the 2026-12-10 ai*js 0.7.0 pass. Fixed findings are s
 
 ## Fixed Summary
 
+- Signal wiring preserves the 0.7.0 truthiness guard after validation, including the legacy HTMLDDA case (`document.all`).
 - The factory JSDoc now distinguishes explicit string index signatures from literal event maps.
 - The unsubscribe JSDoc distinguishes removing one specific registration from finding the first matching handler.
 - The once and throttle JSDoc matches the sample-before-delivery behaviour covered by D1 and D3.

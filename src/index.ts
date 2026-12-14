@@ -393,12 +393,12 @@ export function createEmitter<Events extends Record<string, unknown> = Record<st
     // Wire the signal before touching any list or Map key, so a throwing
     // addEventListener leaves no partial state.
     e.c = () => {
-      sig?.removeEventListener("abort", rm);
+      if (sig) sig.removeEventListener("abort", rm);
       release();
     };
     let registered = false;
     try {
-      sig?.addEventListener("abort", rm, { once: true });
+      if (sig) sig.addEventListener("abort", rm, { once: true });
       // Signal hooks can remove the pending entry or dispose the emitter.
       if (!d && e.h !== N) {
         arr.push(e);

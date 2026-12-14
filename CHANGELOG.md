@@ -7,6 +7,7 @@ All notable changes to aieventjs are summarized here.
 - Fixed: keeping an unsubscribe function after teardown no longer keeps the subscriber, its signal or its emitter state alive. A failed detach can still be retried with the same function.
 - Fixed: if a signal attaches its abort listener and then throws, `on()` detaches the listener and propagates the original registration error.
 - Fixed: abort or disposal during signal attachment no longer leaves an inert entry in the emitter or a listener on a disposed emitter's signal.
+- The cleanup fixes preserve the existing treatment of a browser's legacy `document.all` value as an omitted signal.
 - Docs: clarified numeric keys in the event-map example for explicit string index signatures.
 - Docs: corrected the lookup description for the returned unsubscribe function.
 - Docs: clarified that a sampled-out event consumes neither a once subscription nor its throttle window.

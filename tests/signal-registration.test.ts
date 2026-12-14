@@ -30,3 +30,22 @@ it("propagates the original registration error if rollback also throws", () => {
   });
   expect(() => createEmitter().on("*", () => {}, { signal })).toThrow(error);
 });
+
+it.each(["abort", "dispose"] as const)(
+  "releases a pending subscription when %s runs during signal attachment",
+  (action) => {
+    const bus = createEmitter<{ tick: number }>();
+    const ctrl = new AbortController();
+    const { signal } = ctrl;
+    const attach = signal.addEventListener.bind(signal);
+    vi.spyOn(signal, "addEventListener").mockImplementation((...args) => {
+      attach(...args);
+      if (action === "abort") ctrl.abort();
+      else bus.dispose();
+    });
+    const off = bus.on("tick", () => {}, { signal });
+    expect(bus).toHaveProperty("_mapSize", 0);
+    expect(getEventListeners(signal, "abort")).toHaveLength(0);
+    off();
+  },
+);

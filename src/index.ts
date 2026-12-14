@@ -241,12 +241,12 @@ const N: F = () => {};
 
 // Only this small closure survives if the caller keeps a retired unsubscribe.
 function makeUnsubscribe(remove: () => void) {
-  return {
-    unsubscribe: () => remove(),
-    release: () => {
+  return [
+    () => remove(),
+    () => {
       remove = N;
     },
-  };
+  ] as const;
 }
 
 // Detach an entry on every removal path (unsubscribe, abort, off, clear,
@@ -371,7 +371,7 @@ export function createEmitter<Events extends Record<string, unknown> = Record<st
     // so one entry shape serves both lists.
     const arr = wild ? w : (t.get(type) ?? []);
     const e: E = { h: handler, u: handler, c: undefined, ce, r: sr, tm };
-    const { unsubscribe: rm, release } = makeUnsubscribe(() => {
+    const [rm, release] = makeUnsubscribe(() => {
       const i = arr.indexOf(e);
       if (i >= 0) arr.splice(i, 1);
       kill(e);
@@ -394,20 +394,24 @@ export function createEmitter<Events extends Record<string, unknown> = Record<st
       release();
       sig?.removeEventListener("abort", rm);
     };
-    if (sig) {
-      try {
-        sig.addEventListener("abort", rm, { once: true });
-      } catch (error) {
+    let registered = false;
+    try {
+      sig?.addEventListener("abort", rm, { once: true });
+      // Signal hooks can remove the pending entry or dispose the emitter.
+      if (!d && e.h !== N) {
+        arr.push(e);
+        if (!wild) t.set(type, arr);
+        registered = true;
+      }
+    } finally {
+      if (!registered) {
         try {
-          e.c();
+          e.c?.();
         } catch {
-          // Preserve the registration error if the signal also fails to detach.
+          // Preserve the result of registration if the signal fails to detach.
         }
-        throw error;
       }
     }
-    arr.push(e);
-    if (!wild) t.set(type, arr);
     return rm;
   }
 

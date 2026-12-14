@@ -11,12 +11,10 @@ Current review state after the 2026-12-10 ai*js 0.7.0 pass. Fixed findings are s
 
 ## Fixed Summary
 
+- The factory JSDoc now distinguishes explicit string index signatures from literal event maps.
 - The unsubscribe JSDoc distinguishes removing one specific registration from finding the first matching handler.
-
 - The once and throttle JSDoc matches the sample-before-delivery behaviour covered by D1 and D3.
-
 - The bilingual READMEs, stability contract and error JSDoc describe the nullish and structural signal checks.
-
 - Package-local documentation links resolve in the npm archive. The packlist test checks both READMEs and the short LLM index.
 - Retained unsubscribe functions release their registration closures on every removal path. A heap regression keeps the returned functions live across manual unsubscribe, abort, once delivery and disposal.
 - A failed signal detach leaves the unsubscribe function usable for a retry. Registration rollback retires its handle even if the signal refuses to detach it.

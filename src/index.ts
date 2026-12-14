@@ -292,8 +292,9 @@ function gate(e: E): boolean {
  * `interface` has no implicit index signature, so it fails the constraint with
  * *"Index signature for type 'string' is missing in type ..."*. A `type` object
  * literal satisfies the constraint structurally. (An `interface` with an explicit
- * index signature or `extends Record<string, unknown>` also compiles, but widens
- * `keyof Events` to `string`, losing strict event-name checking.)
+ * string index signature or `extends Record<string, unknown>` also compiles.
+ * Both admit arbitrary string keys. An explicit string index signature also
+ * admits numeric keys.)
  *
  * ```ts
  * // ❌ interface — fails the Record<string, unknown> constraint

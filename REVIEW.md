@@ -1,6 +1,6 @@
 # aieventjs Review
 
-Current review state after the 2026-12-10 ai*js 0.7.0 pass. Fixed findings are summarised; only still-open risks remain in the backlog.
+Current review state after the 2026-12-14 patch review of 0.7.0.
 
 ## Current Known Issues / Backlog
 
@@ -8,6 +8,13 @@ Current review state after the 2026-12-10 ai*js 0.7.0 pass. Fixed findings are s
 | --- | --- | --- | --- |
 | P3 | Numeric and string spellings of one key on explicit index-signature maps | Deferred | For an `Events` map written with an explicit index signature (`{ [k: string]: T }`), `keyof Events` is `string \| number`, so `on("404", h)` and `emit(404, x)` both type-check but are different events at runtime (`h` never fires). Literal-keyed maps and the default `createEmitter()` map are not affected. Deferred: the 0.6.0 decision keeps the raw key for typed handlers, wildcard handlers and the internal map (only capture callbacks get `String(type)`); coercing every key would change the wildcard `type` argument and is best decided with the 1.0 surface freeze. |
 | P3 | `emit(type)` for `void` payload events | Deferred | `emit("scene/end")` on a `"scene/end": void` event does not type-check (TS2554); callers must write `emit("scene/end", undefined)`. Deferred: an optional-payload `emit` overload is an API addition outside the 0.6.0 decisions; decide it with the 1.0 surface freeze. |
+| P2 | Abort state and abort event delivery | Deferred | An earlier abort listener can emit before cleanup or block cleanup with `stopImmediatePropagation()`. Following `signal.aborted` independently of event delivery changes which handlers run. |
+| P2 | Re-entrant registration of the same typed key | Deferred | A `once` getter or signal hook can register a sibling under a fresh key that the outer registration overwrites, stranding its signal listener. Restoring the sibling changes dispatch results. |
+| P3 | Abort before signal attachment | Deferred | A `once` getter can abort after the initial check but before attachment. Rechecking would suppress callbacks delivered today and could invoke a signal accessor a second time. |
+| P3 | Re-entrant signal cleanup during disposal | Deferred | A decorated `removeEventListener` that re-enters `dispose()` can recurse until it throws. Marking disposal or entries complete before cleanup changes what the hook observes and how failed teardown can be retried. |
+| P3 | Payload-only handlers passed to wildcard overloads | Deferred | On `Record<string, Payload>`, both `on("*", fn)` and `once("*", fn)` can accept a predeclared payload handler that receives the event key at runtime. Rejecting it requires a public signature change. |
+| P3 | Sampling after removal from a dispatch snapshot | Deferred | An inert wildcard can consume a random draw, affecting which later sampled handlers run. Skipping its draw would change seeded sampling results. |
+| P3 | Receiver of an ordinary function handler | Deferred | Regular subscriptions call the handler with the internal entry as `this`. Once wrappers call it as a plain function. Changing the receiver could break existing handlers. |
 
 ## Fixed Summary
 

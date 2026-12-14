@@ -239,6 +239,16 @@ interface E {
 // Inert handler swapped into every removed entry (see kill()).
 const N: F = () => {};
 
+// Only this small closure survives if the caller keeps a retired unsubscribe.
+function makeUnsubscribe(remove: () => void) {
+  return {
+    unsubscribe: () => remove(),
+    release: () => {
+      remove = N;
+    },
+  };
+}
+
 // Detach an entry on every removal path (unsubscribe, abort, off, clear,
 // dispose): run its abort cleanup and make it inert, so an emit() whose
 // snapshot still holds the entry skips it for the rest of that dispatch
@@ -361,7 +371,7 @@ export function createEmitter<Events extends Record<string, unknown> = Record<st
     // so one entry shape serves both lists.
     const arr = wild ? w : (t.get(type) ?? []);
     const e: E = { h: handler, u: handler, c: undefined, ce, r: sr, tm };
-    const rm = () => {
+    const { unsubscribe: rm, release } = makeUnsubscribe(() => {
       const i = arr.indexOf(e);
       if (i >= 0) arr.splice(i, 1);
       kill(e);
@@ -370,7 +380,7 @@ export function createEmitter<Events extends Record<string, unknown> = Record<st
       // new array, so a stale/double unsubscribe must not delete the live key.
       // Never true for "*": wildcards live in `w`, not in `t`.
       if (!arr.length && t.get(type) === arr) t.delete(type);
-    };
+    });
     // rm() makes the entry inert before the call: an outer emit's snapshot
     // may still hold it after a nested emit consumed it (never fire twice).
     if (o?.once)
@@ -380,10 +390,11 @@ export function createEmitter<Events extends Record<string, unknown> = Record<st
       };
     // Wire the signal before touching any list or Map key, so a throwing
     // addEventListener leaves no partial state.
-    if (sig) {
-      sig.addEventListener("abort", rm, { once: true });
-      e.c = () => sig.removeEventListener("abort", rm);
-    }
+    if (sig) sig.addEventListener("abort", rm, { once: true });
+    e.c = () => {
+      release();
+      sig?.removeEventListener("abort", rm);
+    };
     arr.push(e);
     if (!wild) t.set(type, arr);
     return rm;

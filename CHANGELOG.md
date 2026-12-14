@@ -2,6 +2,10 @@
 
 All notable changes to aieventjs are summarized here.
 
+## [Unreleased]
+
+- Fixed: keeping an unsubscribe function after teardown no longer keeps the subscriber, its signal or its emitter state alive.
+
 ## [0.7.0] - 2026-12-10
 
 ### Breaking

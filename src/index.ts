@@ -59,7 +59,7 @@ export interface OnOptions {
    */
   signal?: AbortSignal;
 
-  /** Auto-remove the handler after the first dispatch. Equivalent to `once()`. */
+  /** Remove the handler immediately before its first invocation. A sample miss leaves it subscribed. */
   once?: boolean;
 
   /**
@@ -85,8 +85,8 @@ export interface OnOptions {
 
   /**
    * Per-handler leading-edge throttle. Minimum milliseconds between successive
-   * calls to this handler. The first dispatch after subscription always fires;
-   * subsequent dispatches within `throttleMs` are dropped (not queued).
+   * calls to this handler. The first dispatch that passes sampling starts the
+   * window. Subsequent dispatches within `throttleMs` are dropped.
    * Uses `performance.now()` (monotonic). 0 = no throttle. Non-finite or
    * negative values are rejected at `on()` time.
    *
@@ -129,8 +129,8 @@ export interface Emitter<Events extends Record<string, unknown>> {
   on(type: "*", handler: WildcardHandler<Events>, opts?: OnOptions): () => void;
 
   /**
-   * Wildcard-once: subscribe to every event and auto-remove after the first
-   * dispatch. Equivalent to `on("*", handler, { once: true })`: the handler
+   * Wildcard-once: subscribe to every event and remove the handler just before
+   * its first invocation. Equivalent to `on("*", handler, { once: true })`: the handler
    * receives `(type, payload)`, fires after type-matched handlers, and goes
    * inert before it is called.
    *
@@ -141,7 +141,7 @@ export interface Emitter<Events extends Record<string, unknown>> {
   once(type: "*", handler: WildcardHandler<Events>): () => void;
 
   /**
-   * Subscribe and auto-remove after the first dispatch. Equivalent to
+   * Subscribe and remove the handler immediately before its first invocation. Equivalent to
    * `on(type, handler, { once: true })`.
    */
   once<K extends keyof Events>(type: K, handler: EventHandler<Events[K]>): () => void;

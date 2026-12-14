@@ -11,6 +11,8 @@ Current review state after the 2026-12-10 ai*js 0.7.0 pass. Fixed findings are s
 
 ## Fixed Summary
 
+- The once and throttle JSDoc matches the sample-before-delivery behaviour covered by D1 and D3.
+
 - The bilingual READMEs, stability contract and error JSDoc describe the nullish and structural signal checks.
 
 - Package-local documentation links resolve in the npm archive. The packlist test checks both READMEs and the short LLM index.

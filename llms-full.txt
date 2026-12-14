@@ -90,6 +90,8 @@ All notable changes to aieventjs are summarized here.
 
 ## [Unreleased]
 
+- Docs: clarified that a sampled-out event consumes neither a once subscription nor its throttle window.
+
 - Docs: clarified how JavaScript callers can omit a signal and how the emitter accepts cross-realm signals and polyfills.
 
 - Fixed: keeping an unsubscribe function after teardown no longer keeps the subscriber, its signal or its emitter state alive. A failed detach can still be retried with the same function.

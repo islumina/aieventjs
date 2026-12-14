@@ -147,8 +147,8 @@ export interface Emitter<Events extends Record<string, unknown>> {
   once<K extends keyof Events>(type: K, handler: EventHandler<Events[K]>): () => void;
 
   /**
-   * Imperative unsubscribe. Prefer the unsubscribe function returned by
-   * `on()` — it's faster (no reference lookup) and survives renames.
+   * Remove the first registration matching the handler. The unsubscribe
+   * function returned by `on()` removes that specific registration.
    * If `handler` is omitted, removes every handler for `type`.
    */
   off<K extends keyof Events>(type: K, handler?: EventHandler<Events[K]>): void;

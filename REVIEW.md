@@ -11,6 +11,8 @@ Current review state after the 2026-12-10 ai*js 0.7.0 pass. Fixed findings are s
 
 ## Fixed Summary
 
+- The unsubscribe JSDoc distinguishes removing one specific registration from finding the first matching handler.
+
 - The once and throttle JSDoc matches the sample-before-delivery behaviour covered by D1 and D3.
 
 - The bilingual READMEs, stability contract and error JSDoc describe the nullish and structural signal checks.

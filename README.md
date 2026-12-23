@@ -52,7 +52,7 @@ events.dispose();
 - A nested `emit()` from a handler runs to completion before the outer dispatch resumes; the outer dispatch skips handlers removed meanwhile (unsubscribe, `off`, `clear`, `dispose`, abort), and `once` handlers go inert before their first call.
 - `throttleMs` uses `performance.now()` (monotonic); system-clock corrections do not affect throttle windows.
 - `sampleRate` is wildcard-only and uses `Math.random()` per dispatch.
-- Misuse throws `EmitterError` from `on()`/`once()` before anything is registered: a handler that is not a function, a `signal` that is not an `AbortSignal`, or an invalid option.
+- `on()` and `once()` require a function handler. For `on()`, JavaScript callers can omit `signal` or pass `null` or `undefined`. A supplied signal must provide callable `addEventListener` and `removeEventListener` methods. Failed argument checks throw `EmitterError` before registration.
 - `dispose()` is permanent; after it, `on`/`once`/`emit`/`off`/`clear` all throw `EmitterDisposedError`. Only `dispose()` itself and previously returned unsubscribe functions are safe no-ops post-dispose.
 
 ## AI Context

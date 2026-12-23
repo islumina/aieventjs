@@ -59,7 +59,7 @@ export interface OnOptions {
    */
   signal?: AbortSignal;
 
-  /** Auto-remove the handler after the first dispatch. Equivalent to `once()`. */
+  /** Remove the handler immediately before its first invocation. A sample miss leaves it subscribed. */
   once?: boolean;
 
   /**
@@ -85,8 +85,8 @@ export interface OnOptions {
 
   /**
    * Per-handler leading-edge throttle. Minimum milliseconds between successive
-   * calls to this handler. The first dispatch after subscription always fires;
-   * subsequent dispatches within `throttleMs` are dropped (not queued).
+   * calls to this handler. The first dispatch that passes sampling starts the
+   * window. Subsequent dispatches within `throttleMs` are dropped.
    * Uses `performance.now()` (monotonic). 0 = no throttle. Non-finite or
    * negative values are rejected at `on()` time.
    *
@@ -129,8 +129,8 @@ export interface Emitter<Events extends Record<string, unknown>> {
   on(type: "*", handler: WildcardHandler<Events>, opts?: OnOptions): () => void;
 
   /**
-   * Wildcard-once: subscribe to every event and auto-remove after the first
-   * dispatch. Equivalent to `on("*", handler, { once: true })`: the handler
+   * Wildcard-once: subscribe to every event and remove the handler just before
+   * its first invocation. Equivalent to `on("*", handler, { once: true })`: the handler
    * receives `(type, payload)`, fires after type-matched handlers, and goes
    * inert before it is called.
    *
@@ -141,14 +141,14 @@ export interface Emitter<Events extends Record<string, unknown>> {
   once(type: "*", handler: WildcardHandler<Events>): () => void;
 
   /**
-   * Subscribe and auto-remove after the first dispatch. Equivalent to
+   * Subscribe and remove the handler immediately before its first invocation. Equivalent to
    * `on(type, handler, { once: true })`.
    */
   once<K extends keyof Events>(type: K, handler: EventHandler<Events[K]>): () => void;
 
   /**
-   * Imperative unsubscribe. Prefer the unsubscribe function returned by
-   * `on()` — it's faster (no reference lookup) and survives renames.
+   * Remove the first registration matching the handler. The unsubscribe
+   * function returned by `on()` removes that specific registration.
    * If `handler` is omitted, removes every handler for `type`.
    */
   off<K extends keyof Events>(type: K, handler?: EventHandler<Events[K]>): void;
@@ -190,7 +190,8 @@ export interface Emitter<Events extends Record<string, unknown>> {
 /**
  * Recoverable emitter error. Thrown by `on()` / `once()` before anything is
  * registered when `handler` is not a function, or when `OnOptions` violates a
- * precondition: `signal` is not an `AbortSignal`; `captureErrors` set on a
+ * precondition: a supplied signal lacks callable listener methods (see
+ * {@link OnOptions.signal}); `captureErrors` set on a
  * wildcard `"*"` subscription; `sampleRate` set on a typed subscription;
  * `sampleRate` outside `(0, 1]`; or `throttleMs` non-finite or negative.
  * Messages read `aieventjs: <subject> must be <constraint>`.
@@ -239,6 +240,16 @@ interface E {
 // Inert handler swapped into every removed entry (see kill()).
 const N: F = () => {};
 
+// Only this small closure survives if the caller keeps a retired unsubscribe.
+function makeUnsubscribe(remove: () => void) {
+  return [
+    () => remove(),
+    () => {
+      remove = N;
+    },
+  ] as const;
+}
+
 // Detach an entry on every removal path (unsubscribe, abort, off, clear,
 // dispose): run its abort cleanup and make it inert, so an emit() whose
 // snapshot still holds the entry skips it for the rest of that dispatch
@@ -281,8 +292,9 @@ function gate(e: E): boolean {
  * `interface` has no implicit index signature, so it fails the constraint with
  * *"Index signature for type 'string' is missing in type ..."*. A `type` object
  * literal satisfies the constraint structurally. (An `interface` with an explicit
- * index signature or `extends Record<string, unknown>` also compiles, but widens
- * `keyof Events` to `string`, losing strict event-name checking.)
+ * string index signature or `extends Record<string, unknown>` also compiles.
+ * Both admit arbitrary string keys. An explicit string index signature also
+ * admits numeric keys.)
  *
  * ```ts
  * // ❌ interface — fails the Record<string, unknown> constraint
@@ -361,7 +373,7 @@ export function createEmitter<Events extends Record<string, unknown> = Record<st
     // so one entry shape serves both lists.
     const arr = wild ? w : (t.get(type) ?? []);
     const e: E = { h: handler, u: handler, c: undefined, ce, r: sr, tm };
-    const rm = () => {
+    const [rm, release] = makeUnsubscribe(() => {
       const i = arr.indexOf(e);
       if (i >= 0) arr.splice(i, 1);
       kill(e);
@@ -370,7 +382,7 @@ export function createEmitter<Events extends Record<string, unknown> = Record<st
       // new array, so a stale/double unsubscribe must not delete the live key.
       // Never true for "*": wildcards live in `w`, not in `t`.
       if (!arr.length && t.get(type) === arr) t.delete(type);
-    };
+    });
     // rm() makes the entry inert before the call: an outer emit's snapshot
     // may still hold it after a nested emit consumed it (never fire twice).
     if (o?.once)
@@ -380,12 +392,29 @@ export function createEmitter<Events extends Record<string, unknown> = Record<st
       };
     // Wire the signal before touching any list or Map key, so a throwing
     // addEventListener leaves no partial state.
-    if (sig) {
-      sig.addEventListener("abort", rm, { once: true });
-      e.c = () => sig.removeEventListener("abort", rm);
+    e.c = () => {
+      if (sig) sig.removeEventListener("abort", rm);
+      release();
+    };
+    let registered = false;
+    try {
+      if (sig) sig.addEventListener("abort", rm, { once: true });
+      // Signal hooks can remove the pending entry or dispose the emitter.
+      if (!d && e.h !== N) {
+        arr.push(e);
+        if (!wild) t.set(type, arr);
+        registered = true;
+      }
+    } finally {
+      if (!registered) {
+        try {
+          e.c?.();
+        } catch {
+          // Preserve the result of registration if the signal fails to detach.
+          release();
+        }
+      }
     }
-    arr.push(e);
-    if (!wild) t.set(type, arr);
     return rm;
   }
 

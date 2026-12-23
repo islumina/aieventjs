@@ -52,7 +52,7 @@ events.dispose();
 - 在 handler 內巢狀呼叫的 `emit()` 會先同步執行完畢，外層 dispatch 才繼續；外層 dispatch 會略過期間被移除的 handler（unsubscribe、`off`、`clear`、`dispose`、abort），`once` handler 則在第一次呼叫前就失效。
 - `throttleMs` 使用 `performance.now()`（單調時鐘），不受系統時間校正影響。
 - `sampleRate` 只支援 wildcard，且每次 dispatch 以 `Math.random()` 取樣。
-- 誤用時 `on()`/`once()` 會在註冊任何東西之前丟出 `EmitterError`：handler 不是函式、`signal` 不是 `AbortSignal`，或 option 不合法。
+- `on()` 與 `once()` 的 handler 必須是函式。JavaScript 呼叫 `on()` 時，可以省略 `signal` 或傳入 `null`、`undefined`。傳入的 signal 必須提供可呼叫的 `addEventListener` 與 `removeEventListener` 方法。參數驗證失敗會在註冊前拋出 `EmitterError`。
 - `dispose()` 是永久 teardown；之後 `on`/`once`/`emit`/`off`/`clear` 全部會丟 `EmitterDisposedError`。只有 `dispose()` 本身，以及先前 `on()` 回傳的 unsubscribe 函式，在 dispose 後仍安全地維持 no-op。
 
 ## AI Context

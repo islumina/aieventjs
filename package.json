@@ -44,6 +44,9 @@
     "dist",
     "README.md",
     "README_ZHTW.md",
+    "STABILITY.md",
+    "REVIEW.md",
+    "CHANGELOG.md",
     "LICENSE",
     "llms.txt",
     "llms-full.txt"

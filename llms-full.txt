@@ -15,7 +15,7 @@ The short index lives at `llms.txt` (see https://llmstxt.org/).
 
 Small, strict, typed event emitter with ai*js lifecycle conventions: `on()` returns unsubscribe, `once` is built in, `AbortSignal` is first-class, wildcard handlers are supported, and `dispose()` is idempotent.
 
-> **Status: 0.7.0 - stable 1.0-track surface.** The root entry is the public API.
+> **Status: 0.7.1 - stable 1.0-track surface.** The root entry is the public API.
 
 ## Install
 
@@ -88,7 +88,7 @@ MIT
 
 All notable changes to aieventjs are summarized here.
 
-## [Unreleased]
+## [0.7.1] - 2026-12-23
 
 - Fixed: keeping an unsubscribe function after teardown no longer keeps the subscriber, its signal or its emitter state alive. A failed detach can still be retried with the same function.
 - Fixed: if a signal attaches its abort listener and then throws, `on()` detaches the listener and propagates the original registration error.

@@ -2,7 +2,7 @@
 
 Small, strict, typed event emitter with ai*js lifecycle conventions: `on()` returns unsubscribe, `once` is built in, `AbortSignal` is first-class, wildcard handlers are supported, and `dispose()` is idempotent.
 
-> **Status: 0.7.0 - stable 1.0-track surface.** The root entry is the public API.
+> **Status: 0.7.1 - stable 1.0-track surface.** The root entry is the public API.
 
 ## Install
 
@@ -59,9 +59,9 @@ events.dispose();
 
 - Short index: [`llms.txt`](llms.txt)
 - Full generated context: [`llms-full.txt`](llms-full.txt)
-- Stability contract: [`STABILITY.md`](STABILITY.md)
-- Current review backlog: [`REVIEW.md`](REVIEW.md)
-- Release history: [`CHANGELOG.md`](CHANGELOG.md)
+- Stability contract: [`STABILITY.md`](https://github.com/islumina/aieventjs/blob/main/STABILITY.md)
+- Current review backlog: [`REVIEW.md`](https://github.com/islumina/aieventjs/blob/main/REVIEW.md)
+- Release history: [`CHANGELOG.md`](https://github.com/islumina/aieventjs/blob/main/CHANGELOG.md)
 
 ## License
 

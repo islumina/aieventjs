@@ -2,7 +2,7 @@
 
 小而嚴格的 typed event emitter，具備 ai*js lifecycle 慣例：`on()` 回傳 unsubscribe、內建 `once`、支援 `AbortSignal`、wildcard handlers，以及可重複呼叫的 `dispose()`。
 
-> **狀態：0.7.0 - 穩定 1.0 軌道 API。** root entry 是公開 API。
+> **狀態：0.7.1 - 穩定 1.0 軌道 API。** root entry 是公開 API。
 
 ## 安裝
 
@@ -59,9 +59,9 @@ events.dispose();
 
 - 短索引：[`llms.txt`](llms.txt)
 - 完整生成內容：[`llms-full.txt`](llms-full.txt)
-- 穩定度契約：[`STABILITY.md`](STABILITY.md)
-- 目前 review backlog：[`REVIEW.md`](REVIEW.md)
-- 版本紀錄：[`CHANGELOG.md`](CHANGELOG.md)
+- 穩定度契約：[`STABILITY.md`](https://github.com/islumina/aieventjs/blob/main/STABILITY.md)
+- 目前 review backlog：[`REVIEW.md`](https://github.com/islumina/aieventjs/blob/main/REVIEW.md)
+- 版本紀錄：[`CHANGELOG.md`](https://github.com/islumina/aieventjs/blob/main/CHANGELOG.md)
 
 ## License
 

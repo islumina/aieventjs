@@ -2,7 +2,7 @@
 
 All notable changes to aieventjs are summarized here.
 
-## [Unreleased]
+## [0.7.1] - 2026-12-23
 
 - Fixed: keeping an unsubscribe function after teardown no longer keeps the subscriber, its signal or its emitter state alive. A failed detach can still be retried with the same function.
 - Fixed: if a signal attaches its abort listener and then throws, `on()` detaches the listener and propagates the original registration error.
@@ -12,7 +12,7 @@ All notable changes to aieventjs are summarized here.
 - Docs: corrected the lookup description for the returned unsubscribe function.
 - Docs: clarified that a sampled-out event consumes neither a once subscription nor its throttle window.
 - Docs: clarified how JavaScript callers can omit a signal and how the emitter accepts cross-realm signals and polyfills.
-- Docs: the npm package includes the stability contract, review notes and changelog referenced by its READMEs and `llms.txt`.
+- Docs: the READMEs and `llms.txt` link the stability contract, review notes and changelog by repository URL, since the npm package does not ship them.
 
 ## [0.7.0] - 2026-12-10
 

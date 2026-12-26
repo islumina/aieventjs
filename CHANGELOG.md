@@ -2,6 +2,10 @@
 
 All notable changes to aieventjs are summarized here.
 
+## [Unreleased]
+
+- Docs: `llms.txt` is now a short guide with imports, an example and the rules that signatures do not show. `llms-full.txt` no longer repeats the changelog and the contributor rules.
+
 ## [0.7.1] - 2026-12-23
 
 - Fixed: keeping an unsubscribe function after teardown no longer keeps the subscriber, its signal or its emitter state alive. A failed detach can still be retried with the same function.

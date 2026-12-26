@@ -1,10 +1,54 @@
 # aieventjs
+Dispatch typed game events synchronously. Queue work and handle rejected promises yourself.
 
-Typed synchronous emitter with wildcard handlers, AbortSignal cleanup, once, throttle, sample, and dispose.
+## Imports
+`aieventjs` exports `createEmitter`, `EmitterError`, `EmitterDisposedError` and the types `Emitter`, `EmitterOptions`, `OnOptions`, `EventHandler` and `WildcardHandler`. No optional peer is needed.
 
-- Start: README.md
+## Example
+```ts
+import { createEmitter } from "aieventjs";
+
+type Events = {
+  coin: { points: number };
+  score: number;
+  end: void;
+};
+
+const bus = createEmitter<Events>();
+const scene = new AbortController();
+const { signal } = scene;
+let score = 0;
+
+bus.on("coin", ({ points }) => {
+  score += points;
+  bus.emit("score", score);
+}, { signal });
+bus.on("score", n => console.log("HUD", n), { signal, throttleMs: 50 });
+bus.once("end", () => scene.abort());
+const stop = bus.on("*", (key, value) => console.log(key, value));
+
+bus.emit("coin", { points: 10 }); // The wildcard sees score before coin.
+bus.emit("end", undefined);
+stop();
+bus.dispose();
+```
+
+## Rules
+- Use an object type alias for the event map. A plain interface lacks the required index signature. Pass `undefined` for a `void` payload. Keys such as `1` and `"1"` are distinct.
+- `emit` snapshots both lists first. Matching handlers get the payload, then `"*"` handlers get the original key and payload, each group in registration order. Objects are shared.
+- A nested `emit` finishes before the outer one resumes. Additions wait for the next emit, even a nested one. Removals take effect immediately.
+- `once` unsubscribes before calling the handler, even if it throws. Use `on` with `once: true` to add options.
+- The function returned by `on` or `once` removes that registration. `off(key, fn)` removes the first match. `off(key)` removes all for that key. Missing matches are harmless.
+- `on` validates before checking `signal.aborted`. For an already aborted signal it registers nothing and returns a no-op unsubscribe. Later, the abort listener removes the subscription.
+- `on` throws `EmitterError` for a non-function handler, `captureErrors` on a wildcard, or `sampleRate` on a typed event or outside (0, 1].
+- Each sampled wildcard tests `Math.random() < sampleRate` before throttling. A miss preserves both the throttle clock and the once subscription.
+- `throttleMs` must be finite and non-negative or `on` throws `EmitterError`. Each subscription uses `performance.now()` to drop events until that many milliseconds after a call starts, even if it throws. A wildcard shares one window across keys. Zero disables throttling.
+- The first synchronous throw stops dispatch by default. Typed `captureErrors` overrides `captureHandlerErrors`. `false` rethrows. `true` silently continues. A callback receives `(error, String(key), payload)`. Dispatch continues even if the callback throws.
+- `clear()` removes all subscriptions and leaves the emitter usable. Call `dispose()` for permanent cleanup. Afterwards only disposal and unsubscribe calls are harmless. Other methods throw `EmitterDisposedError`.
+
+## More
+See `dist/index.d.ts` (ESM) and `dist/index.d.cts` (CommonJS) for exact signatures and notes, and README.md for longer explanations.
+
 - Stability: https://github.com/islumina/aieventjs/blob/main/STABILITY.md
-- Current backlog: https://github.com/islumina/aieventjs/blob/main/REVIEW.md
-- Changelog: https://github.com/islumina/aieventjs/blob/main/CHANGELOG.md
-- Full generated context: llms-full.txt
-- Rules for AI agents maintaining this repo (repo only, not in the npm package): https://github.com/islumina/aieventjs/blob/main/AGENTS.md
+- Changes: https://github.com/islumina/aieventjs/blob/main/CHANGELOG.md
+- AGENTS.md for maintaining the repo, not for using the package: https://github.com/islumina/aieventjs/blob/main/AGENTS.md

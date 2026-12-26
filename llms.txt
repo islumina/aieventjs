@@ -1,7 +1,7 @@
 # aieventjs
 Dispatch typed game events synchronously. Queue work and handle rejected promises yourself.
 
-Install with `npm install aieventjs@latest`. Without `@latest`, npm on Node 20 or older silently installs the older 0.6.0.
+Install with `npm install aieventjs`.
 
 ## Imports
 `aieventjs` exports `createEmitter`, `EmitterError`, `EmitterDisposedError` and the types `Emitter`, `EmitterOptions`, `OnOptions`, `EventHandler` and `WildcardHandler`. No optional peer is needed.

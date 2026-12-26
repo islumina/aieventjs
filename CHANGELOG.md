@@ -2,6 +2,12 @@
 
 All notable changes to aieventjs are summarized here.
 
+## [Unreleased]
+
+- Docs: clarified that each dispatch samples each wildcard subscription with `sampleRate` set separately.
+- `engines.node` is now `>=18.0.0` (was `>=22.0.0`). The shipped code runs on Node 18 and 20; only the build and test tools need Node 22. With the old range, `npm install aieventjs` on Node 18 or 20 installed 0.6.0 without a warning. CI now loads every entry point on Node 18 and 20.
+- Docs: `llms.txt` is now a short guide with imports, an example and the rules that signatures do not show. `llms-full.txt` no longer repeats the changelog and the contributor rules.
+
 ## [0.7.1] - 2026-12-23
 
 - Fixed: keeping an unsubscribe function after teardown no longer keeps the subscriber, its signal or its emitter state alive. A failed detach can still be retried with the same function.

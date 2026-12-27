@@ -2,6 +2,12 @@
 
 All notable changes to aieventjs are summarized here.
 
+## [Unreleased]
+
+### Documentation
+
+- STABILITY.md states what 1.0 covers.
+
 ## [0.7.2] - 2026-12-26
 
 - Docs: clarified that each dispatch samples each wildcard subscription with `sampleRate` set separately.
